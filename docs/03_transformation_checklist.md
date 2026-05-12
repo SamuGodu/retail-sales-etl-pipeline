@@ -52,7 +52,7 @@ Operational checklist to implement `docs/02_transformation_rules.md` inside `not
 ## 3.4 Quantity
 - [x] Cast `Quantity` to integer.
 - [x] Create `is_negative_non_cancelled_qty` where `Quantity < 0` and `is_cancelled_invoice = 0`.
-- [ ] Create `abs_quantity = ABS(Quantity)`.
+- [x] Create `abs_quantity = ABS(Quantity)`.
 
 ## 3.5 InvoiceDate
 - [ ] Parse and enforce datetime for `InvoiceDate`.
