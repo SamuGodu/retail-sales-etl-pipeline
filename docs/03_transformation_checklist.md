@@ -55,7 +55,7 @@ Operational checklist to implement `docs/02_transformation_rules.md` inside `not
 - [x] Create `abs_quantity = ABS(Quantity)`.
 
 ## 3.5 InvoiceDate
-- [ ] Parse and enforce datetime for `InvoiceDate`.
+- [x] Parse and enforce datetime for `InvoiceDate`.
 - [ ] Derive: `invoice_date`, `invoice_year`, `invoice_month`, `invoice_day`.
 
 ## 3.6 UnitPrice
