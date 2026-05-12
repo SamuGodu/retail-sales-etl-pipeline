@@ -56,7 +56,7 @@ Operational checklist to implement `docs/02_transformation_rules.md` inside `not
 
 ## 3.5 InvoiceDate
 - [x] Parse and enforce datetime for `InvoiceDate`.
-- [ ] Derive: `invoice_date`, `invoice_year`, `invoice_month`, `invoice_day`.
+- [x] Derive: `invoice_date`, `invoice_year`, `invoice_month`, `invoice_day`.
 
 ## 3.6 UnitPrice
 - [ ] Cast `UnitPrice` to numeric.
