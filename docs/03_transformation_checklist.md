@@ -32,8 +32,8 @@ Operational checklist to implement `docs/02_transformation_rules.md` inside `not
 ## 3. Column Transformations
 
 ## 3.1 InvoiceNo
-- [ ] Cast `InvoiceNo` to string.
-- [ ] Create `is_cancelled_invoice` using prefix rule (`InvoiceNo` starts with `C`, case-insensitive).
+- [x] Cast `InvoiceNo` to string.
+- [x] Create `is_cancelled_invoice` using prefix rule (`InvoiceNo` starts with `C`, case-insensitive).
 - [ ] Do not deduplicate by `InvoiceNo` alone.
 
 ## 3.2 StockCode
