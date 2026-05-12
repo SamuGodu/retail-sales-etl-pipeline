@@ -50,8 +50,8 @@ Operational checklist to implement `docs/02_transformation_rules.md` inside `not
 - [x] Set `description_clean = NULL` for malformed description rows.
 
 ## 3.4 Quantity
-- [ ] Cast `Quantity` to integer.
-- [ ] Create `is_negative_non_cancelled_qty` where `Quantity < 0` and `is_cancelled_invoice = 0`.
+- [x] Cast `Quantity` to integer.
+- [x] Create `is_negative_non_cancelled_qty` where `Quantity < 0` and `is_cancelled_invoice = 0`.
 - [ ] Create `abs_quantity = ABS(Quantity)`.
 
 ## 3.5 InvoiceDate
