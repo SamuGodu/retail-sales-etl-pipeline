@@ -59,7 +59,7 @@ Operational checklist to implement `docs/02_transformation_rules.md` inside `not
 - [x] Derive: `invoice_date`, `invoice_year`, `invoice_month`, `invoice_day`.
 
 ## 3.6 UnitPrice
-- [ ] Cast `UnitPrice` to numeric.
+- [x] Cast `UnitPrice` to numeric.
 - [ ] Create `is_zero_price` where `UnitPrice = 0`.
 - [ ] Create `is_negative_price` where `UnitPrice < 0`.
 
