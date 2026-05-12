@@ -34,13 +34,13 @@ Operational checklist to implement `docs/02_transformation_rules.md` inside `not
 ## 3.1 InvoiceNo
 - [x] Cast `InvoiceNo` to string.
 - [x] Create `is_cancelled_invoice` using prefix rule (`InvoiceNo` starts with `C`, case-insensitive).
-- [ ] Do not deduplicate by `InvoiceNo` alone.
+- [x] Do not deduplicate by `InvoiceNo` alone.
 
 ## 3.2 StockCode
-- [ ] Cast `StockCode` to string.
-- [ ] Trim and uppercase `StockCode`.
-- [ ] Create `is_operational_code` for: `POST`, `DOT`, `M`, `AMAZONFEE`, `BANK CHARGES`, `CRUK`, `B`.
-- [ ] Do not force one `StockCode` to one `Description`.
+- [x] Cast `StockCode` to string.
+- [x] Trim and uppercase `StockCode`.
+- [x] Create `is_operational_code` for: `POST`, `DOT`, `M`, `AMAZONFEE`, `BANK CHARGES`, `CRUK`, `B`.
+- [x] Do not force one `StockCode` to one `Description`.
 
 ## 3.3 Description
 - [ ] Create `description_clean` from `Description` when value is valid text.
