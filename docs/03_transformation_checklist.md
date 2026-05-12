@@ -14,17 +14,17 @@ Operational checklist to implement `docs/02_transformation_rules.md` inside `not
 
 ## 1. Load And Baseline
 
-- [ ] Load dataset from raw source.
-- [ ] Confirm row/column shape is `541909 x 8`.
-- [ ] Create a raw backup dataframe (`df_raw`) and a working copy (`df`).
+- [x] Load dataset from raw source.
+- [x] Confirm row/column shape is `541909 x 8`.
+- [x] Create a raw backup dataframe (`df_raw`) and a working copy (`df`).
 - [ ] Ensure no transformations are applied to `df_raw`.
 
 ---
 
 ## 2. Global Normalization
 
-- [ ] Convert empty strings and whitespace-only values in text fields to `NULL`.
-- [ ] Trim whitespace for: `InvoiceNo`, `StockCode`, `Description`, `Country`.
+- [x] Convert empty strings and whitespace-only values in text fields to `NULL`.
+- [x] Trim whitespace for: `InvoiceNo`, `StockCode`, `Description`, `Country`.
 - [ ] Keep all rows, including anomalies and operational records.
 
 ---
