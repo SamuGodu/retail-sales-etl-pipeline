@@ -61,7 +61,7 @@ Operational checklist to implement `docs/02_transformation_rules.md` inside `not
 ## 3.6 UnitPrice
 - [x] Cast `UnitPrice` to numeric.
 - [x] Create `is_zero_price` where `UnitPrice = 0`.
-- [ ] Create `is_negative_price` where `UnitPrice < 0`.
+- [x] Create `is_negative_price` where `UnitPrice < 0`.
 
 ## 3.7 CustomerID
 - [ ] Convert `CustomerID` to nullable ID representation (remove `.0` artifact).
