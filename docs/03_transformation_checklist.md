@@ -45,7 +45,7 @@ Operational checklist to implement `docs/02_transformation_rules.md` inside `not
 ## 3.3 Description
 - [x] Create `description_clean` from `Description` when value is valid text.
 - [x] Apply trim + uppercase on non-null valid text descriptions.
-- [ ] Create `is_missing_description` flag.
+- [x] Create `is_missing_description` flag.
 - [ ] Create `is_malformed_description` for numeric/non-string raw descriptions.
 - [ ] Set `description_clean = NULL` for malformed description rows.
 
