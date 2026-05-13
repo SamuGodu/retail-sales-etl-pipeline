@@ -97,7 +97,7 @@ Operational checklist to implement `docs/02_transformation_rules.md` inside `not
 ## 6. Validation Checks
 
 - [x] `InvoiceNo`, `StockCode`, `Country` are trimmed.
-- [ ] `StockCode`, `description_clean`, `Country` are uppercase where non-null.
+- [x] `StockCode`, `description_clean`, `Country` are uppercase where non-null.
 - [x] `is_cancelled_invoice = 1` iff `InvoiceNo` starts with `C`.
 - [x] All null `CustomerID` rows have `is_missing_customer = 1`.
 - [x] All `UnitPrice = 0` rows have `is_zero_price = 1`.
