@@ -86,11 +86,11 @@ Operational checklist to implement `docs/02_transformation_rules.md` inside `not
 
 ## 5. Derived Metrics
 
-- [ ] Create `line_revenue = Quantity * UnitPrice`.
-- [ ] Create `gross_revenue = abs_quantity * UnitPrice`.
-- [ ] Create `is_anomalous_financial_row` where:
-- [ ] `Quantity < 0 AND is_cancelled_invoice = 0`, or
-- [ ] `UnitPrice < 0`.
+- [x] Create `line_revenue = Quantity * UnitPrice`.
+- [x] Create `gross_revenue = abs_quantity * UnitPrice`.
+- [x] Create `is_anomalous_financial_row` where:
+- [x] `Quantity < 0 AND is_cancelled_invoice = 0`, or
+- [x] `UnitPrice < 0`.
 
 ---
 
