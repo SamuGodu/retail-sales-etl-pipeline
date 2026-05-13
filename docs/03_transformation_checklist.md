@@ -68,7 +68,7 @@ Operational checklist to implement `docs/02_transformation_rules.md` inside `not
 - [x] Create `is_missing_customer` where `CustomerID` is null.
 
 ## 3.8 Country
-- [ ] Cast `Country` to string.
+- [x] Cast `Country` to string.
 - [ ] Trim and uppercase `Country`.
 - [ ] Standardize typo variants (for example `UNSPECEFIED`) to `UNSPECIFIED`.
 - [ ] Create `is_country_unspecified` where country equals `UNSPECIFIED`.
