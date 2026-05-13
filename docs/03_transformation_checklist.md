@@ -70,7 +70,7 @@ Operational checklist to implement `docs/02_transformation_rules.md` inside `not
 ## 3.8 Country
 - [x] Cast `Country` to string.
 - [x] Trim and uppercase `Country`.
-- [ ] Standardize typo variants (for example `UNSPECEFIED`) to `UNSPECIFIED`.
+- [x] Standardize typo variants (for example `UNSPECEFIED`) to `UNSPECIFIED`.
 - [ ] Create `is_country_unspecified` where country equals `UNSPECIFIED`.
 
 ---
