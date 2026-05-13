@@ -96,15 +96,15 @@ Operational checklist to implement `docs/02_transformation_rules.md` inside `not
 
 ## 6. Validation Checks
 
-- [ ] `InvoiceNo`, `StockCode`, `Country` are trimmed.
+- [x] `InvoiceNo`, `StockCode`, `Country` are trimmed.
 - [ ] `StockCode`, `description_clean`, `Country` are uppercase where non-null.
-- [ ] `is_cancelled_invoice = 1` iff `InvoiceNo` starts with `C`.
-- [ ] All null `CustomerID` rows have `is_missing_customer = 1`.
-- [ ] All `UnitPrice = 0` rows have `is_zero_price = 1`.
-- [ ] All `UnitPrice < 0` rows have `is_negative_price = 1`.
-- [ ] All negative non-cancelled quantity rows have `is_negative_non_cancelled_qty = 1`.
-- [ ] Malformed description rows are flagged and nulled in `description_clean`.
-- [ ] Exact duplicates are flagged.
+- [x] `is_cancelled_invoice = 1` iff `InvoiceNo` starts with `C`.
+- [x] All null `CustomerID` rows have `is_missing_customer = 1`.
+- [x] All `UnitPrice = 0` rows have `is_zero_price = 1`.
+- [x] All `UnitPrice < 0` rows have `is_negative_price = 1`.
+- [x] All negative non-cancelled quantity rows have `is_negative_non_cancelled_qty = 1`.
+- [x] Malformed description rows are flagged and nulled in `description_clean`.
+- [x] Exact duplicates are flagged.
 
 ---
 
