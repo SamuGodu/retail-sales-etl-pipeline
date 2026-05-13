@@ -71,7 +71,7 @@ Operational checklist to implement `docs/02_transformation_rules.md` inside `not
 - [x] Cast `Country` to string.
 - [x] Trim and uppercase `Country`.
 - [x] Standardize typo variants (for example `UNSPECEFIED`) to `UNSPECIFIED`.
-- [ ] Create `is_country_unspecified` where country equals `UNSPECIFIED`.
+- [x] Create `is_country_unspecified` where country equals `UNSPECIFIED`.
 
 ---
 
