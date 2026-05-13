@@ -65,7 +65,7 @@ Operational checklist to implement `docs/02_transformation_rules.md` inside `not
 
 ## 3.7 CustomerID
 - [x] Convert `CustomerID` to nullable ID representation (remove `.0` artifact).
-- [ ] Create `is_missing_customer` where `CustomerID` is null.
+- [x] Create `is_missing_customer` where `CustomerID` is null.
 
 ## 3.8 Country
 - [ ] Cast `Country` to string.
