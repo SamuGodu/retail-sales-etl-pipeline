@@ -79,8 +79,8 @@ Operational checklist to implement `docs/02_transformation_rules.md` inside `not
 
 - [x] Define exact duplicate key as all original source columns.
 - [x] Create `is_exact_duplicate` for all rows in duplicate groups.
-- [ ] If a deduplicated curated output is required, keep deterministic first occurrence only.
-- [ ] Preserve a full flagged dataset even when deduplicated output is created.
+- [x] If a deduplicated curated output is required, keep deterministic first occurrence only.
+- [x] Preserve a full flagged dataset even when deduplicated output is created.
 
 ---
 
