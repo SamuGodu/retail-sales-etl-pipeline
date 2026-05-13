@@ -64,7 +64,7 @@ Operational checklist to implement `docs/02_transformation_rules.md` inside `not
 - [x] Create `is_negative_price` where `UnitPrice < 0`.
 
 ## 3.7 CustomerID
-- [ ] Convert `CustomerID` to nullable ID representation (remove `.0` artifact).
+- [x] Convert `CustomerID` to nullable ID representation (remove `.0` artifact).
 - [ ] Create `is_missing_customer` where `CustomerID` is null.
 
 ## 3.8 Country
