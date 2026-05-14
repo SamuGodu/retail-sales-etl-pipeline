@@ -48,16 +48,18 @@ COUNTRY_STANDARDIZATION = {
 # ==================================================
 
 def normalize_empty_values(df):
-    """
-    Replace empty strings / whitespace with nulls.
-    """
+    
+    text_cols = ["InvoiceNo", "StockCode", "Description", "Country"]
+    df[text_cols] = df[text_cols].replace(r"^\s*$", None, regex=True)
     pass
 
 
 def normalize_text_columns(df):
-    """
-    Trim and standardize text columns.
-    """
+    
+    columns = ['InvoiceNo', 'StockCode', 'Description', 'Country']
+
+    for col in columns:
+        df[col] = df[col].str.strip()
     pass
 
 
@@ -66,11 +68,10 @@ def normalize_text_columns(df):
 # ==================================================
 
 def transform_invoice_no(df):
-    """
-    - Cast datatype
-    - Create cancellation flags
-    - Validate invoice structure
-    """
+
+    df['InvoiceNo'] = df['InvoiceNo'].astype(str)
+    
+    df['is_cancelled_invoice'] = df['InvoiceNo'].str.upper().str.startswith('C').astype(int)
     pass
 
 
@@ -79,12 +80,17 @@ def transform_invoice_no(df):
 # ==================================================
 
 def transform_stock_code(df):
-    """
-    - Cast datatype
-    - Normalize formatting
-    - Flag operational codes
-    - Preserve semantic distinctions
-    """
+
+    df['StockCode'] = df['StockCode'].astype(str)
+    
+    df['StockCode'] = df['StockCode'].str.strip().str.upper()
+    operational_code = ['POST', 'DOT', 'M', 'AMAZONFEE', 'BANK CHARGES', 'CRUK', 'B']
+    
+    df['is_operational_code'] = (
+        df['StockCode']
+        .isin(operational_code)
+        .astype(int)
+    )
     pass
 
 
@@ -93,12 +99,24 @@ def transform_stock_code(df):
 # ==================================================
 
 def transform_description(df):
-    """
-    - Clean descriptions
-    - Handle malformed rows
-    - Standardize formatting
-    - Create quality flags
-    """
+
+    valid_text = (
+        df["Description"].notna()
+        & df["Description"].apply(lambda x: isinstance(x, str))
+        & (df["Description"].str.strip() != "")
+    )
+
+    df['description_clean'] = df['Description'].where(valid_text,"NULL")
+
+    df['Description'] = df['Description'].str.strip().str.upper()
+
+    df['is_missing_description'] = df['Description'].isna()
+
+    df['is_malformed_description'] = (
+    df['Description'].notna()
+    & df['Description'].apply(lambda x: not isinstance(x,str)))
+
+    df.loc[df['is_malformed_description'], 'description_clean'] = pd.NA
     pass
 
 
@@ -107,11 +125,17 @@ def transform_description(df):
 # ==================================================
 
 def transform_quantity(df):
-    """
-    - Enforce numeric datatype
-    - Flag negative quantities
-    - Create derived quantity metrics
-    """
+
+    df['Quantity'] = df['Quantity'].astype(int)
+
+    negative_non_cancelled = (
+        (df['Quantity'] < 0)
+        & (df['is_cancelled_invoice'] == 0)
+    )
+
+    df['is_negative_non_cancelled_qty'] = negative_non_cancelled
+
+    df['abs_quantity'] = df['Quantity'].abs()
     pass
 
 
@@ -120,10 +144,16 @@ def transform_quantity(df):
 # ==================================================
 
 def transform_invoice_date(df):
-    """
-    - Parse datetime
-    - Create date dimension fields
-    """
+
+    pd.to_datetime(df['InvoiceDate'])
+
+    df['invoice_date'] = df['InvoiceDate'].dt.date
+
+    df['invoice_year'] = df['InvoiceDate'].dt.year
+
+    df['invoice_month'] = df['InvoiceDate'].dt.month
+
+    df['invoice_day'] = df['InvoiceDate'].dt.day
     pass
 
 
@@ -132,10 +162,12 @@ def transform_invoice_date(df):
 # ==================================================
 
 def transform_unit_price(df):
-    """
-    - Enforce numeric datatype
-    - Flag pricing anomalies
-    """
+
+    df['UnitPrice'] = pd.to_numeric(df['UnitPrice'], errors="coerce")
+
+    df['is_zero_price'] = df['UnitPrice'] == 0
+
+    df['is_negative_price'] = df['UnitPrice'] < 0
     pass
 
 
@@ -144,10 +176,10 @@ def transform_unit_price(df):
 # ==================================================
 
 def transform_customer_id(df):
-    """
-    - Standardize customer identifier
-    - Create missing value flags
-    """
+
+    df['CustomerID'] = df['CustomerID'].astype('Int64')
+
+    df['is_missing_customer'] = df['CustomerID'].isna()
     pass
 
 
@@ -156,11 +188,20 @@ def transform_customer_id(df):
 # ==================================================
 
 def transform_country(df):
-    """
-    - Normalize country values
-    - Handle unspecified countries
-    - Standardize formatting
-    """
+
+    df['Country'] = df['Country'].astype(str)
+
+    df['Country'] = df['Country'].str.strip().str.upper()
+
+    country_map = {
+        "UNSPECEFIED": "UNSPECIFIED",
+        "UNSPECIFED": "UNSPECIFIED",
+    }
+
+
+    df["Country"] = df["Country"].replace(country_map)
+
+    df['is_country_unspecified'] = df['Country'] == 'UNSPECIFIED'
     pass
 
 
@@ -169,10 +210,28 @@ def transform_country(df):
 # ==================================================
 
 def flag_duplicates(df):
-    """
-    - Detect exact duplicates
-    - Create duplicate flags
-    """
+    source_columns = [
+        "InvoiceNo",
+        "StockCode",
+        "Description",
+        "Quantity",
+        "InvoiceDate",
+        "UnitPrice",
+        "CustomerID",
+        "Country"
+    ]
+
+    df['is_exact_duplicate'] = df.duplicated(
+        subset=source_columns,
+        keep=False
+    )
+
+    df[df["is_exact_duplicate"]].sort_values(source_columns)
+
+    df_deduplicated = df.drop_duplicates(
+        subset=source_columns,
+        keep="first"
+    )
     pass
 
 
@@ -181,11 +240,26 @@ def flag_duplicates(df):
 # ==================================================
 
 def create_derived_metrics(df):
-    """
-    - Revenue calculations
-    - Financial anomaly flags
-    - Additional analytical fields
-    """
+
+    df['line_revenue'] = df['Quantity'] * df['UnitPrice']
+
+    df['gorss_revenue'] = df['abs_quantity'] * df['UnitPrice']
+
+    valid_text = (
+        df["Description"].notna()
+        & df["Description"].apply(lambda x: isinstance(x, str))
+        & (df["Description"].str.strip() != "")
+    )
+
+    df['description_clean'] = df['Description'].where(valid_text,"NULL")
+
+    anomalous_financial = (
+        ((df['Quantity'] < 0)
+        & (df['is_cancelled_invoice'] == 0))
+        | (df['UnitPrice'] < 0)
+    )
+
+    df['is_anomalous_financial_row'] = anomalous_financial
     pass
 
 
@@ -194,9 +268,57 @@ def create_derived_metrics(df):
 # ==================================================
 
 def validate_transformations(df):
-    """
-    Run post-transformation validation checks.
-    """
+
+    # 1) InvoiceNo, StockCode, Country are trimmed
+    bad_trim = (
+        (df["InvoiceNo"].notna() & (df["InvoiceNo"] != df["InvoiceNo"].str.strip())) |
+        (df["StockCode"].notna() & (df["StockCode"] != df["StockCode"].str.strip())) |
+        (df["Country"].notna() & (df["Country"] != df["Country"].str.strip()))
+    )
+    print("1 bad rows:", bad_trim.sum())
+
+    # 2) StockCode, description_clean, Country uppercase where non-null
+    bad_upper = (
+        (df["StockCode"].notna() & (df["StockCode"] != df["StockCode"].str.upper())) |
+        (df["description_clean"].notna() & (df["description_clean"] != df["description_clean"].str.upper())) |
+        (df["Country"].notna() & (df["Country"] != df["Country"].str.upper()))
+    )
+    print("2 bad rows:", bad_upper.sum())
+
+    # 3) is_cancelled_invoice = 1 iff InvoiceNo starts with C
+    starts_c = df["InvoiceNo"].fillna("").str.startswith("C")
+    bad_cancel_flag = (
+        (starts_c & (df["is_cancelled_invoice"] != 1)) |
+        (~starts_c & (df["is_cancelled_invoice"] != 0))
+    )
+    print("3 bad rows:", bad_cancel_flag.sum())
+
+    # 4) CustomerID null -> is_missing_customer = 1
+    bad_missing_customer = df["CustomerID"].isna() & (df["is_missing_customer"] != 1)
+    print("4 bad rows:", bad_missing_customer.sum())
+
+    # 5) UnitPrice == 0 -> is_zero_price = 1
+    bad_zero_price = (df["UnitPrice"] == 0) & (df["is_zero_price"] != 1)
+    print("5 bad rows:", bad_zero_price.sum())
+
+    # 7) Quantity < 0 and not cancelled -> is_negative_non_cancelled_qty = 1
+    bad_neg_non_cancelled_qty = (
+        (df["Quantity"] < 0) &
+        (df["is_cancelled_invoice"] == 0) &
+        (df["is_negative_non_cancelled_qty"] != 1)
+    )
+    print("7 bad rows:", bad_neg_non_cancelled_qty.sum())
+
+    # 8) Malformed descriptions are flagged and description_clean is null
+    # assumes flag column is is_malformed_description
+    bad_malformed = (df["is_malformed_description"] == 1) & df["description_clean"].notna()
+    print("8 bad rows:", bad_malformed.sum())
+
+    # 9) Exact duplicates are flagged
+    dup_cols = ["InvoiceNo", "StockCode", "Description", "Quantity", "InvoiceDate", "UnitPrice", "CustomerID", "Country"]
+    is_exact_dup = df.duplicated(subset=dup_cols, keep=False)
+    bad_dup_flag = is_exact_dup & (df["is_exact_duplicate"] != 1)
+    print("9 bad rows:", bad_dup_flag.sum())
     pass
 
 
