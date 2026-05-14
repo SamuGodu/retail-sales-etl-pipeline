@@ -4,16 +4,43 @@
 # Imports
 # ==================================================
 
+import pandas as pd
 
 # ==================================================
 # Constants / Configuration
 # ==================================================
 
-# Example:
-# OPERATIONAL_CODES = {...}
+TEXT_COLUMNS = [
+    "InvoiceNo",
+    "StockCode",
+    "Description",
+    "Country"
+]
 
-# Example:
-# TEXT_COLUMNS = [...]
+SOURCE_COLUMNS = [
+    "InvoiceNo",
+    "StockCode",
+    "Description",
+    "Quantity",
+    "InvoiceDate",
+    "UnitPrice",
+    "CustomerID",
+    "Country"
+]
+
+OPERATIONAL_CODES = {
+    "POST",
+    "DOT",
+    "M",
+    "AMAZONFEE",
+    "BANK CHARGES",
+    "CRUK",
+    "B"
+}
+
+COUNTRY_STANDARDIZATION = {
+    "UNSPECEFIED": "UNSPECIFIED"
+}
 
 
 # ==================================================
