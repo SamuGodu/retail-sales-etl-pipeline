@@ -13,7 +13,6 @@ import pandas as pd
 TEXT_COLUMNS = [
     "InvoiceNo",
     "StockCode",
-    "Description",
     "Country"
 ]
 
