@@ -1,0 +1,12 @@
+metric,true_count,false_count,total_rows
+is_cancelled_invoice,9288,532621,541909
+is_operational_code,2628,539281,541909
+is_missing_description,1454,540455,541909
+is_malformed_description,1,541908,541909
+is_negative_non_cancelled_qty,1336,540573,541909
+is_zero_price,2515,539394,541909
+is_negative_price,2,541907,541909
+is_missing_customer,135080,406829,541909
+is_country_unspecified,446,541463,541909
+is_exact_duplicate,11363,530546,541909
+is_anomalous_financial_row,1338,540571,541909
