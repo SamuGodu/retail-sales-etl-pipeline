@@ -68,7 +68,7 @@ def transform_invoice_no(df):
 
     df['InvoiceNo'] = df['InvoiceNo'].astype('string')
     
-    df['is_cancelled_invoice'] = df['InvoiceNo'].str.upper().str.startswith('C').astype(int)
+    df['is_cancelled_invoice'] = df['InvoiceNo'].str.upper().str.startswith('C', na=False).astype(int)
     return df
 
 
