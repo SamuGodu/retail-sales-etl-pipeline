@@ -49,18 +49,15 @@ COUNTRY_STANDARDIZATION = {
 
 def normalize_empty_values(df):
     
-    text_cols = ["InvoiceNo", "StockCode", "Description", "Country"]
-    df[text_cols] = df[text_cols].replace(r"^\s*$", None, regex=True)
-    pass
+    df[TEXT_COLUMNS] = df[TEXT_COLUMNS].replace(r"^\s*$", None, regex=True)
+    return df
 
 
 def normalize_text_columns(df):
-    
-    columns = ['InvoiceNo', 'StockCode', 'Description', 'Country']
 
-    for col in columns:
+    for col in TEXT_COLUMNS:
         df[col] = df[col].str.strip()
-    pass
+    return df
 
 
 # ==================================================
@@ -69,10 +66,10 @@ def normalize_text_columns(df):
 
 def transform_invoice_no(df):
 
-    df['InvoiceNo'] = df['InvoiceNo'].astype(str)
+    df['InvoiceNo'] = df['InvoiceNo'].astype('string')
     
     df['is_cancelled_invoice'] = df['InvoiceNo'].str.upper().str.startswith('C').astype(int)
-    pass
+    return df
 
 
 # ==================================================
@@ -81,17 +78,16 @@ def transform_invoice_no(df):
 
 def transform_stock_code(df):
 
-    df['StockCode'] = df['StockCode'].astype(str)
+    df['StockCode'] = df['StockCode'].astype('string')
     
     df['StockCode'] = df['StockCode'].str.strip().str.upper()
-    operational_code = ['POST', 'DOT', 'M', 'AMAZONFEE', 'BANK CHARGES', 'CRUK', 'B']
     
     df['is_operational_code'] = (
         df['StockCode']
-        .isin(operational_code)
+        .isin(OPERATIONAL_CODES)
         .astype(int)
     )
-    pass
+    return df
 
 
 # ==================================================
@@ -106,9 +102,9 @@ def transform_description(df):
         & (df["Description"].str.strip() != "")
     )
 
-    df['description_clean'] = df['Description'].where(valid_text,"NULL")
+    df['description_clean'] = df['Description'].where(valid_text,pd.NA)
 
-    df['Description'] = df['Description'].str.strip().str.upper()
+    df['description_clean'] = df['description_clean'].str.strip().str.upper()
 
     df['is_missing_description'] = df['Description'].isna()
 
@@ -117,7 +113,7 @@ def transform_description(df):
     & df['Description'].apply(lambda x: not isinstance(x,str)))
 
     df.loc[df['is_malformed_description'], 'description_clean'] = pd.NA
-    pass
+    return df
 
 
 # ==================================================
@@ -136,7 +132,7 @@ def transform_quantity(df):
     df['is_negative_non_cancelled_qty'] = negative_non_cancelled
 
     df['abs_quantity'] = df['Quantity'].abs()
-    pass
+    return df
 
 
 # ==================================================
@@ -145,7 +141,7 @@ def transform_quantity(df):
 
 def transform_invoice_date(df):
 
-    pd.to_datetime(df['InvoiceDate'])
+    df['InvoiceDate'] = pd.to_datetime(df['InvoiceDate'])
 
     df['invoice_date'] = df['InvoiceDate'].dt.date
 
@@ -154,7 +150,7 @@ def transform_invoice_date(df):
     df['invoice_month'] = df['InvoiceDate'].dt.month
 
     df['invoice_day'] = df['InvoiceDate'].dt.day
-    pass
+    return df
 
 
 # ==================================================
@@ -168,7 +164,7 @@ def transform_unit_price(df):
     df['is_zero_price'] = df['UnitPrice'] == 0
 
     df['is_negative_price'] = df['UnitPrice'] < 0
-    pass
+    return df
 
 
 # ==================================================
@@ -180,7 +176,7 @@ def transform_customer_id(df):
     df['CustomerID'] = df['CustomerID'].astype('Int64')
 
     df['is_missing_customer'] = df['CustomerID'].isna()
-    pass
+    return df
 
 
 # ==================================================
@@ -189,20 +185,14 @@ def transform_customer_id(df):
 
 def transform_country(df):
 
-    df['Country'] = df['Country'].astype(str)
+    df['Country'] = df['Country'].astype('string')
 
     df['Country'] = df['Country'].str.strip().str.upper()
 
-    country_map = {
-        "UNSPECEFIED": "UNSPECIFIED",
-        "UNSPECIFED": "UNSPECIFIED",
-    }
-
-
-    df["Country"] = df["Country"].replace(country_map)
+    df["Country"] = df["Country"].replace(COUNTRY_STANDARDIZATION)
 
     df['is_country_unspecified'] = df['Country'] == 'UNSPECIFIED'
-    pass
+    return df
 
 
 # ==================================================
@@ -210,29 +200,13 @@ def transform_country(df):
 # ==================================================
 
 def flag_duplicates(df):
-    source_columns = [
-        "InvoiceNo",
-        "StockCode",
-        "Description",
-        "Quantity",
-        "InvoiceDate",
-        "UnitPrice",
-        "CustomerID",
-        "Country"
-    ]
 
     df['is_exact_duplicate'] = df.duplicated(
-        subset=source_columns,
+        subset=SOURCE_COLUMNS,
         keep=False
     )
 
-    df[df["is_exact_duplicate"]].sort_values(source_columns)
-
-    df_deduplicated = df.drop_duplicates(
-        subset=source_columns,
-        keep="first"
-    )
-    pass
+    return df
 
 
 # ==================================================
@@ -243,15 +217,7 @@ def create_derived_metrics(df):
 
     df['line_revenue'] = df['Quantity'] * df['UnitPrice']
 
-    df['gorss_revenue'] = df['abs_quantity'] * df['UnitPrice']
-
-    valid_text = (
-        df["Description"].notna()
-        & df["Description"].apply(lambda x: isinstance(x, str))
-        & (df["Description"].str.strip() != "")
-    )
-
-    df['description_clean'] = df['Description'].where(valid_text,"NULL")
+    df['gross_revenue'] = df['abs_quantity'] * df['UnitPrice']
 
     anomalous_financial = (
         ((df['Quantity'] < 0)
@@ -260,7 +226,7 @@ def create_derived_metrics(df):
     )
 
     df['is_anomalous_financial_row'] = anomalous_financial
-    pass
+    return df
 
 
 # ==================================================
@@ -301,6 +267,10 @@ def validate_transformations(df):
     bad_zero_price = (df["UnitPrice"] == 0) & (df["is_zero_price"] != 1)
     print("5 bad rows:", bad_zero_price.sum())
 
+    # 6) UnitPrice < 0 -> is_negative_price = 1
+    bad_negative_price = (df["UnitPrice"] < 0) & (df["is_negative_price"] != 1)
+    print("6 bad rows:", bad_negative_price.sum())
+
     # 7) Quantity < 0 and not cancelled -> is_negative_non_cancelled_qty = 1
     bad_neg_non_cancelled_qty = (
         (df["Quantity"] < 0) &
@@ -315,11 +285,10 @@ def validate_transformations(df):
     print("8 bad rows:", bad_malformed.sum())
 
     # 9) Exact duplicates are flagged
-    dup_cols = ["InvoiceNo", "StockCode", "Description", "Quantity", "InvoiceDate", "UnitPrice", "CustomerID", "Country"]
-    is_exact_dup = df.duplicated(subset=dup_cols, keep=False)
+    is_exact_dup = df.duplicated(subset=SOURCE_COLUMNS, keep=False)
     bad_dup_flag = is_exact_dup & (df["is_exact_duplicate"] != 1)
     print("9 bad rows:", bad_dup_flag.sum())
-    pass
+    return df
 
 
 # ==================================================
@@ -327,47 +296,46 @@ def validate_transformations(df):
 # ==================================================
 
 def transform_data(df):
-    """
-    Main orchestration function.
-    Applies all transformations in order.
-    """
 
     # Step 1
     # Global normalization
+    df = normalize_empty_values(df)
+
+    df = normalize_text_columns(df)
 
     # Step 2
-    # Invoice transformations
+    df = transform_invoice_no(df)
 
     # Step 3
-    # StockCode transformations
+    df = transform_stock_code(df)
 
     # Step 4
-    # Description transformations
+    df = transform_description(df)
 
     # Step 5
-    # Quantity transformations
+    df = transform_quantity(df)
 
     # Step 6
-    # InvoiceDate transformations
+    df = transform_invoice_date(df)
 
     # Step 7
-    # UnitPrice transformations
+    df = transform_unit_price(df)
 
     # Step 8
-    # CustomerID transformations
+    df = transform_customer_id(df)
 
     # Step 9
-    # Country transformations
+    df = transform_country(df)
 
     # Step 10
-    # Duplicate handling
+    df = flag_duplicates(df)
 
     # Step 11
-    # Derived metrics
+    df = create_derived_metrics(df)
 
     # Step 12
-    # Validation
+    df = validate_transformations(df)
 
     # Return transformed dataframe
 
-    pass
+    return df
